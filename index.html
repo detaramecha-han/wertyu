@@ -1,0 +1,279 @@
+```html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>Galgame Engine</title>
+
+<style>
+
+body{
+margin:0;
+background:black;
+font-family:sans-serif;
+}
+
+#game{
+width:1000px;
+height:600px;
+margin:auto;
+position:relative;
+background:black;
+overflow:hidden;
+}
+
+#bg{
+position:absolute;
+width:100%;
+height:100%;
+}
+
+#char{
+position:absolute;
+bottom:120px;
+left:50%;
+transform:translateX(-50%);
+width:260px;
+}
+
+#textbox{
+position:absolute;
+bottom:0;
+width:100%;
+height:140px;
+background:rgba(0,0,0,0.8);
+color:white;
+padding:15px;
+box-sizing:border-box;
+cursor:pointer;
+}
+
+#name{
+font-weight:bold;
+color:#ff8fb3;
+}
+
+#choices{
+margin-top:10px;
+}
+
+button{
+padding:6px 16px;
+margin:4px;
+border:none;
+background:#ff6fa5;
+color:white;
+border-radius:6px;
+cursor:pointer;
+}
+
+button:hover{
+background:#ff3f85;
+}
+
+#menu{
+position:absolute;
+top:10px;
+right:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+<div id="bg"></div>
+<div id="char"></div>
+
+<div id="menu">
+<button onclick="save()">Save</button>
+<button onclick="load()">Load</button>
+</div>
+
+<div id="textbox" onclick="next()">
+
+<div id="name"></div>
+<div id="text"></div>
+<div id="choices"></div>
+
+</div>
+
+</div>
+
+<script>
+
+let index = 0
+let loveA = 0
+let loveB = 0
+
+const story = [
+
+{bg:"school",char:"girl1",face:"normal",name:"アリサ",
+text:"こんにちは。放課後だね。"},
+
+{bg:"school",char:"girl1",face:"happy",name:"アリサ",
+text:"今日はどうする？",
+choices:[
+{text:"頭を撫でる",jump:3},
+{text:"甘やかす",jump:4},
+{text:"水を掛ける",jump:5}
+]},
+
+{},
+
+{bg:"school",char:"girl1",face:"blush",name:"アリサ",
+text:"えへへ…撫でられるの好き。",
+effect:()=>loveA+=10},
+
+{bg:"school",char:"girl1",face:"happy",name:"アリサ",
+text:"そんな優しくされたら甘えちゃう。",
+effect:()=>loveA+=12},
+
+{bg:"school",char:"girl1",face:"angry",name:"アリサ",
+text:"ちょっと！？何するの！",
+effect:()=>loveA-=20},
+
+{bg:"sunset",char:"girl1",face:"blush",name:"アリサ",
+text:"ねぇ…好き。これからも一緒にいて？",
+end:true}
+
+]
+
+function drawBG(type){
+
+let svg=""
+
+if(type=="school")
+svg=`<rect width="1000" height="600" fill="#6aa8ff"/>`
+
+if(type=="sunset")
+svg=`<rect width="1000" height="600" fill="#ff9a6a"/>`
+
+document.getElementById("bg").innerHTML=
+`<svg width="1000" height="600">${svg}</svg>`
+
+}
+
+function drawChar(face){
+
+let eyes=""
+let mouth="M90 120 Q100 125 110 120"
+
+if(face=="normal"){
+eyes=`<circle cx="80" cy="90" r="5"/>
+<circle cx="120" cy="90" r="5"/>`
+}
+
+if(face=="happy"){
+eyes=`<circle cx="80" cy="90" r="5"/>
+<circle cx="120" cy="90" r="5"/>`
+mouth="M90 120 Q100 135 110 120"
+}
+
+if(face=="blush"){
+eyes=`<circle cx="80" cy="90" r="5"/>
+<circle cx="120" cy="90" r="5"/>
+<circle cx="70" cy="105" r="4" fill="pink"/>
+<circle cx="130" cy="105" r="4" fill="pink"/>`
+mouth="M90 120 Q100 135 110 120"
+}
+
+if(face=="angry"){
+eyes=`<line x1="70" y1="85" x2="90" y2="95" stroke="black" stroke-width="3"/>
+<line x1="110" y1="95" x2="130" y2="85" stroke="black" stroke-width="3"/>`
+mouth="M90 130 Q100 120 110 130"
+}
+
+document.getElementById("char").innerHTML=
+
+`<svg viewBox="0 0 200 200">
+
+<circle cx="100" cy="100" r="70" fill="#ffe0bd"/>
+
+${eyes}
+
+<path d="${mouth}" stroke="black" fill="transparent"/>
+
+<rect x="60" y="150" width="80" height="40" fill="#7aa6ff"/>
+
+</svg>`
+
+}
+
+function show(){
+
+let s = story[index]
+
+if(!s)return
+
+drawBG(s.bg)
+drawChar(s.face)
+
+document.getElementById("name").innerText=s.name
+document.getElementById("text").innerText=s.text
+
+document.getElementById("choices").innerHTML=""
+
+if(s.effect) s.effect()
+
+if(s.choices){
+
+let html=""
+
+s.choices.forEach(c=>{
+html+=`<button onclick="jump(${c.jump})">${c.text}</button>`
+})
+
+document.getElementById("choices").innerHTML=html
+
+}
+
+}
+
+function next(){
+
+let s=story[index]
+
+if(s.choices || s.end) return
+
+index++
+
+show()
+
+}
+
+function jump(i){
+
+index=i
+
+show()
+
+}
+
+function save(){
+
+localStorage.setItem("gal_index",index)
+localStorage.setItem("gal_loveA",loveA)
+
+alert("saved")
+
+}
+
+function load(){
+
+index=parseInt(localStorage.getItem("gal_index"))
+loveA=parseInt(localStorage.getItem("gal_loveA"))
+
+show()
+
+}
+
+show()
+
+</script>
+
+</body>
+</html>
+```
